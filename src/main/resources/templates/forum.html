@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>在线论坛系统【安全测试靶场】</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            display: flex;
+            max-width: 1200px;
+            margin: 20px auto;
+            gap: 30px;
+            padding: 0 15px;
+        }
+
+        /* ========== 顶部全局标题栏 ========== */
+        .page-header {
+            position: fixed;
+            top:0;
+            left:0;
+            width:100%;
+            text-align:center;
+            padding:15px 0;
+            font-size:26px;
+            color:#222;
+            background:#fff;
+            border-bottom:1px solid #eee;
+            z-index:99;
+        }
+        .page-header::before {
+            content:"🌀";
+            font-size:32px;
+            margin-right:8px;
+        }
+        body {
+            margin-top:80px;
+        }
+
+        /* ========== 左侧侧边栏（用户面板） ========== */
+        .left-sidebar {
+            width:240px;
+            border:1px solid #ddd;
+            height: fit-content;
+            text-align:center;
+        }
+        .avatar-circle {
+            font-size:80px;
+            line-height:120px;
+            padding:10px 0;
+        }
+        .sidebar-username {
+            font-size:24px;
+            margin-bottom:20px;
+        }
+        .logout-link {
+            display:block;
+            padding:14px;
+            font-size:20px;
+            color:#0066cc;
+            text-decoration:none;
+            border-top:1px solid #ddd;
+        }
+        .btn-publish, .btn-list {
+            width:100%;
+            border:none;
+            padding:16px;
+            font-size:20px;
+            background:#fff;
+            border-top:1px solid #ddd;
+            cursor:pointer;
+        }
+        .btn-list {
+            background:#007bff;
+            color:#fff;
+        }
+
+        /* ========== 右侧主帖子区域 ========== */
+        .main-container {
+            flex:1;
+        }
+        .post-item {
+            border-bottom:1px solid #ddd;
+            padding:25px 0;
+        }
+        /* 帖子头部：头像+用户名+右上角修改删除 */
+        .post-top {
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-start;
+            margin-bottom:12px;
+        }
+        .post-author-info {
+            display:flex;
+            gap:12px;
+            align-items:center;
+        }
+        .mini-avatar {
+            font-size:40px;
+        }
+        .author-name {
+            font-size:22px;
+            font-weight:bold;
+        }
+        .author-account {
+            color:#666;
+            margin-top:4px;
+        }
+        .post-op a {
+            color:#0066cc;
+            text-decoration:none;
+            margin-left:15px;
+        }
+        /* 帖子正文 */
+        .post-content {
+            font-size:18px;
+            margin:15px 0 20px 52px;
+            line-height:1.6;
+        }
+        /* 回复列表 */
+        .reply-item {
+            margin:10px 0 10px 52px;
+            color:#333;
+            display:flex;
+            align-items:center;
+            gap:16px;
+        }
+
+        .reply-author {
+            color:#0066cc;
+        }
+        /* 回复输入框区域 */
+        .reply-form {
+            margin-top:15px;
+            display:flex;
+            gap:10px;
+            align-items:center;
+            margin-left:52px;
+        }
+        .reply-input {
+            flex:1;
+            padding:8px 12px;
+            font-size:16px;
+            border:1px solid #ccc;
+            border-radius:3px;
+            height:42px;
+        }
+        .reply-submit {
+            background:#007bff;
+            color:#fff;
+            border:none;
+            padding:0 22px;
+            height:42px;
+            font-size:17px;
+            border-radius:3px;
+            cursor:pointer;
+        }
+        /* 发帖区域（发表按钮跳转位置） */
+        #publish-area {
+            margin-bottom:40px;
+            padding-bottom:20px;
+            border-bottom:1px solid #ddd;
+        }
+        textarea {
+            width:100%;
+            height:90px;
+            padding:10px;
+            font-size:16px;
+            margin:10px 0;
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部全局标题 -->
+<div class="page-header">在线论坛系统【安全测试靶场】</div>
+
+<!-- 左侧侧边栏 -->
+<div class="left-sidebar">
+    <div class="avatar-circle">👤</div>
+    <div class="sidebar-username" th:text="${loginUser.username}"></div>
+    <a class="logout-link" th:href="@{/logout}">退出登录</a>
+    <button class="btn-publish" onclick="document.getElementById('publish-area').scrollIntoView()">发表</button>
+    <button class="btn-list" onclick="document.getElementById('post-list').scrollIntoView()">查看</button>
+</div>
+
+<!-- 右侧主体内容 -->
+<div class="main-container">
+    <!-- 发帖区域 -->
+    <div id="publish-area">
+        <h3>发布新帖子</h3>
+        <form th:action="@{/publishPost}" method="post">
+            <textarea name="content" placeholder="输入帖子内容..." required></textarea>
+            <br>
+            <button type="submit">发布帖子</button>
+        </form>
+    </div>
+
+    <!-- 帖子列表区域 -->
+    <div id="post-list">
+        <div th:each="post : ${postList}" class="post-item">
+            <!-- 帖子头部：头像、作者、修改删除 -->
+            <div class="post-top">
+                <div class="post-author-info">
+                    <span class="mini-avatar">🌀</span>
+                    <div>
+                        <div class="author-name" th:text="${post.user.username}"></div>
+                        <div class="author-account" th:text="${post.user.username}"></div>
+                    </div>
+                </div>
+                <div class="post-op">
+                    <!-- 后面可以扩展修改接口，现在先占位 -->
+                    <a href="#">修改</a>
+                    <a th:href="@{/deletePost(id=${post.id})}" onclick="return confirm('确定删除帖子？')">删除</a>
+                </div>
+            </div>
+
+            <!-- 帖子正文 -->
+            <div class="post-content" th:text="${post.content}"></div>
+
+            <!-- 循环展示该帖子所有回复 -->
+            <div th:each="reply : ${post.replyList}" class="reply-item">
+                <div>
+                    <span class="reply-author" th:text="${reply.user.username}"></span>
+                    回复
+                    <span class="reply-author" th:text="${post.user.username}"></span>：
+                    <span th:text="${reply.content}"></span>
+                </div>
+                <!-- 满足权限才展示删除 × -->
+                <span th:if="${loginUser.id == reply.userId || loginUser.id == post.userId}">
+        <a style="color:red;text-decoration:none"
+           th:href="@{/deleteReply(id=${reply.id})}"
+           onclick="return confirm('确定删除这条回复？')">×</a>
+    </span>
+            </div>
+
+            <!-- 回复输入框表单 -->
+            <form class="reply-form" th:action="@{/publishReply}" method="post">
+                <input type="hidden" name="postId" th:value="${post.id}">
+                <input class="reply-input" name="content" placeholder="回复..." required>
+                <button class="reply-submit" type="submit">回复</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

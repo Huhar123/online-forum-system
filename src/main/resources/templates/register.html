@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>注册一个你的账号</title>
+    <style>
+        body{
+            text-align: center;
+            padding-top: 100px;
+            margin:0;
+        }
+        .box{
+            width:220px;
+            margin:0 auto;
+        }
+        input{
+            width:100%;
+            box-sizing: border-box;
+            margin:6px 0;
+            padding:6px;
+        }
+        button{
+            width:100%;
+            background:#28a745;
+            color:white;
+            border:none;
+            padding:8px;
+            font-size:16px;
+            border-radius:4px;
+            cursor: pointer;
+        }
+        .tip{
+            color:red;
+            font-size:24px;
+        }
+        .to-login{
+            margin-top:12px;
+            display:block;
+            font-size:17px;
+            color:#0066cc;
+        }
+    </style>
+</head>
+<body>
+<div>
+    <h2>注册一个你的账号</h2>
+    <div class="box">
+        <p class="tip" th:text="${msg}"></p>
+        <form th:action="@{/doRegister}" method="post">
+            <label>用户名</label><br>
+            <input type="text" name="username" required>
+            <label>密码</label><br>
+            <input type="password" name="password" required>
+            <label>确认密码</label><br>
+            <input type="password" name="repwd" required>
+            <button type="submit">注册</button>
+        </form>
+        <!-- 常驻跳转登录链接 -->
+        <a class="to-login" th:href="@{/login}">已有账号？前往登录</a>
+    </div>
+</div>
+</body>
+</html>
